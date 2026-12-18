@@ -22,5 +22,20 @@ export default defineConfig(async ({ mode }) => {
     server: { host: true, allowedHosts: true as const },
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     define: processEnvDefines,
+    build: {
+      rollupOptions: {
+        output: {
+          // Vendor chunking: pustaka besar dipisah agar cache browser efisien
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('framer-motion') || id.includes('/motion/')) return 'vendor-motion';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('@supabase')) return 'vendor-supabase';
+            if (id.includes('react-router')) return 'vendor-router';
+            return 'vendor-react'; // react, react-dom, scheduler, dll.
+          },
+        },
+      },
+    },
   };
 })
