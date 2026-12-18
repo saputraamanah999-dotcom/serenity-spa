@@ -1,19 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, KeyRound, LogIn } from 'lucide-react';
-import supabase from '../../lib/supabase';
+import { Mail, KeyRound, LogIn, Eye, EyeOff, AlertTriangle } from 'lucide-react';
+import supabase, { SUPABASE_CONFIGURED } from '../../lib/supabase';
 import { signInWithGoogle } from '../../lib/googleAuth';
 import { useAuth } from '../../context/AuthContext';
 import { Btn, Field, inputCls, useToast } from '../../components/glass';
 import { applySeo, cn } from '../../lib/api';
 
+// Terjemahkan error auth ke pesan yang ramah (prompt #3 item 69)
+function friendlyAuthError(err) {
+  const m = String(err?.message || err || '').toLowerCase();
+  if (m.includes('invalid login credentials')) return 'Email atau kata sandi salah';
+  if (m.includes('email not confirmed')) return 'Email belum dikonfirmasi';
+  if (m.includes('over_request_rate_limit') || m.includes('too many')) return 'Terlalu banyak percobaan — tunggu 1 menit lalu coba lagi';
+  if (m.includes('failed to fetch') || m.includes('networkerror')) return 'Layanan belum dikonfigurasi — koneksi ke server auth gagal';
+  if (m.includes('layanan belum')) return err.message; // sudah ramah dari AuthContext
+  return err?.message || 'Login gagal — coba lagi';
+}
+
 export default function AdminLogin() {
-  const { user, loading } = useAuth();
+  const { user, loading, authLogin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { applySeo({ title: 'Login Admin' }); }, []);
@@ -23,14 +35,25 @@ export default function AdminLogin() {
     e.preventDefault();
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      await authLogin(email, password);
       toast('Selamat datang, Admin!');
       navigate('/admin');
     } catch (err) {
-      toast(err.message === 'Invalid login credentials' ? 'Email atau password salah' : err.message, 'error');
+      toast(friendlyAuthError(err), 'error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const forgot = async () => {
+    if (!email) return toast('Isi email dulu, lalu klik Lupa kata sandi', 'info');
+    if (!SUPABASE_CONFIGURED) return toast('Layanan belum dikonfigurasi — atur ulang sandi lewat Supabase > Authentication > Users', 'error');
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/member' });
+      if (error) throw error;
+      toast('Tautan reset kata sandi dikirim ke email Anda', 'success');
+    } catch (err) {
+      toast(friendlyAuthError(err), 'error');
     }
   };
 
@@ -45,23 +68,57 @@ export default function AdminLogin() {
             <h1 className="font-display text-2xl font-bold text-plum">Admin Panel</h1>
             <p className="text-xs text-plum-soft mt-1">Masuk untuk mengelola website spa</p>
           </div>
+
+          {!SUPABASE_CONFIGURED && (
+            <div className="mb-5 rounded-2xl border border-amber-300/60 bg-amber-50/80 dark:bg-amber-400/10 px-4 py-3 flex gap-2.5 text-[12px] leading-relaxed text-amber-800 dark:text-amber-200">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <span>
+                Mode fallback: kredensial diverifikasi lewat server (env frontend belum terisi).
+                Bila login tetap gagal, isi env di Vercel lalu redeploy — lihat <b>ADMIN-GUIDE.md</b>.
+              </span>
+            </div>
+          )}
+
           <form onSubmit={submit} className="space-y-4">
             <Field label="Email">
               <div className="relative">
                 <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-plum-soft/50" />
-                <input type="email" className={cn(inputCls, 'pl-11')} value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="admin@serenityspa.id" />
+                <input type="email" className={cn(inputCls, 'pl-11')} value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="admin@serenityspa.id" />
               </div>
             </Field>
             <Field label="Password">
               <div className="relative">
                 <KeyRound size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-plum-soft/50" />
-                <input type="password" className={cn(inputCls, 'pl-11')} value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••" />
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  className={cn(inputCls, 'pl-11 pr-12')}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  placeholder="••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((s) => !s)}
+                  aria-label={showPw ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-lg text-plum-soft hover:text-plum cursor-pointer"
+                >
+                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
             </Field>
             <Btn type="submit" disabled={busy} className="w-full" shine>
               <LogIn size={16} /> {busy ? 'Memeriksa...' : 'Masuk Dashboard'}
             </Btn>
           </form>
+
+          <div className="flex items-center justify-between mt-3">
+            <button type="button" onClick={forgot} className="text-xs font-semibold text-gold-deep hover:underline cursor-pointer">
+              Lupa kata sandi?
+            </button>
+          </div>
+
           <div className="flex items-center gap-3 my-5">
             <span className="flex-1 h-px bg-plum/10" /><span className="text-xs text-plum-soft">atau</span><span className="flex-1 h-px bg-plum/10" />
           </div>

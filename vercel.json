@@ -2,10 +2,6 @@
   "installCommand": "npm install --ignore-scripts",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

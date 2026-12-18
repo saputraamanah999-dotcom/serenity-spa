@@ -17,6 +17,14 @@ function apply(theme) {
   const dark = theme === 'dark' || (theme === 'system' && mql.matches);
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  // Sinkronkan warna browser UI (status bar Android) dengan tema aktif
+  const color = dark ? '#1E1419' : '#C9A66B';
+  try {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+      m.setAttribute('content', color);
+      m.removeAttribute('media');
+    });
+  } catch { /* abaikan */ }
   return dark ? 'dark' : 'light';
 }
 
