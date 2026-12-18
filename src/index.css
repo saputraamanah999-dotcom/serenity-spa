@@ -1,0 +1,504 @@
+@import "tailwindcss";
+
+/* Aktifkan dark mode berbasis class (Tailwind v4) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-cream: #FBF7F2;
+  --color-cream-dark: #F4EDE4;
+  --color-blush: #F8E1E4;
+  --color-blush-deep: #EFC6CD;
+  --color-gold: #C9A66B;
+  --color-gold-deep: #A9824B;
+  --color-gold-soft: #E9D9BE;
+  --color-sage: #A9B8A1;
+  --color-sage-deep: #7A9170;
+  --color-plum: #4A2C3F;
+  --color-plum-soft: #6E4A5E;
+  --color-plum-deep: #34202D;
+  --color-admin-bg: #EDF0F8;
+  --color-admin-primary: #6D5DF6;
+  --font-display: "Playfair Display", "Georgia", serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+
+/* ============================================================
+   DESIGN TOKENS — Terang (default)
+   ============================================================ */
+:root {
+  --bg: #FBF7F2;
+  --surface: rgba(255, 255, 255, 0.62);
+  --glass: rgba(255, 255, 255, 0.38);
+  --text: #4A2C3F;
+  --muted: #6E4A5E;
+  --primary: #C9A66B;
+  --gold: #C9A66B;
+  --border: rgba(255, 255, 255, 0.7);
+  --shadow: 0 12px 40px rgba(74, 44, 63, 0.12);
+  --nav-h: 64px;
+  --bn-h: 88px;
+  color-scheme: light;
+}
+
+/* ============================================================
+   DESIGN TOKENS — Gelap (plum hangat, bukan hitam pekat)
+   ============================================================ */
+.dark {
+  --bg: #1E1419;
+  --surface: rgba(255, 255, 255, 0.06);
+  --glass: rgba(255, 255, 255, 0.06);
+  --text: #F2E7DC;
+  --muted: #D3BEB6;
+  --primary: #D9B97F;
+  --gold: #D9B97F;
+  --border: rgba(255, 255, 255, 0.12);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* ============================================================
+   RESET GLOBAL (lapisan base agar utilitas Tailwind menang)
+   ============================================================ */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+  @supports not (overflow-x: clip) {
+    html { overflow-x: hidden; }
+  }
+  body {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: anywhere;
+  }
+  img, svg, video, canvas, iframe { max-width: 100%; }
+  iframe { height: auto; }
+}
+
+.font-display { font-family: var(--font-display); }
+
+/* Transisi tema halus (300ms) — diaktifkan setelah paint pertama */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease,
+    fill .3s ease, stroke .3s ease, box-shadow .3s ease;
+}
+
+/* Fokus aksesibel (WCAG) */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Skip-link aksesibilitas */
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 999;
+  background: var(--color-plum); color: #fff;
+  padding: .6rem 1.1rem; border-radius: 0 0 14px 0;
+  font-weight: 600; font-size: 14px;
+}
+.skip-link:focus { left: 0; }
+
+/* ============================================================
+   GLASSMORPHISM
+   ============================================================ */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(74, 44, 63, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.glass-strong {
+  background: var(--surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.glass-dark {
+  background: rgba(74, 44, 63, 0.45);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.glass-chip {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .glass, .glass-strong, .glass-chip { background: rgba(255, 255, 255, 0.92); }
+  .glass-dark { background: rgba(74, 44, 63, 0.92); }
+}
+
+/* Navbar publik: kaca pekat + saturasi (teks di belakang tidak tembus) */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 24px rgba(74, 44, 63, 0.1);
+}
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .glass-nav { background: rgba(255, 255, 255, 0.97); }
+}
+
+/* ============================================================
+   MESH BACKGROUND (terang & gelap)
+   ============================================================ */
+.mesh-bg {
+  background:
+    radial-gradient(at 12% 18%, rgba(248, 225, 228, 0.9) 0px, transparent 55%),
+    radial-gradient(at 85% 12%, rgba(233, 217, 190, 0.8) 0px, transparent 50%),
+    radial-gradient(at 78% 82%, rgba(169, 184, 161, 0.55) 0px, transparent 55%),
+    radial-gradient(at 18% 88%, rgba(248, 225, 228, 0.7) 0px, transparent 50%),
+    linear-gradient(160deg, #FBF7F2 0%, #F8EFE9 45%, #F5EDE6 100%);
+}
+
+/* ============================================================
+   ANIMASI
+   ============================================================ */
+@keyframes blob-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(28px, -38px) scale(1.08); }
+  66% { transform: translate(-22px, 24px) scale(0.94); }
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: blob-float 16s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
+
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee-x 28s linear infinite; }
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(1.65); opacity: 0; }
+}
+.pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #25D366;
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  z-index: -1;
+}
+
+@keyframes shimmer {
+  0% { background-position: -500px 0; }
+  100% { background-position: 500px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.35) 25%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.35) 75%);
+  background-size: 1000px 100%;
+  animation: shimmer 1.6s infinite linear;
+  border-radius: 1rem;
+}
+
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  top: -50%; left: -60%;
+  width: 40%; height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: rotate(20deg);
+  transition: left 0.6s ease;
+}
+.btn-shine:hover::after { left: 130%; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(201, 166, 107, 0.5); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(201, 166, 107, 0.8); }
+.admin-scroll::-webkit-scrollbar-thumb { background: rgba(109, 93, 246, 0.3); }
+
+/* ============================================================
+   CONFETTI + CENTANG (booking sukses)
+   ============================================================ */
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.4; }
+}
+.confetti-piece {
+  position: fixed;
+  top: -4vh;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall linear forwards;
+  pointer-events: none;
+  z-index: 90;
+}
+
+@keyframes draw-check { to { stroke-dashoffset: 0; } }
+.draw-check { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw-check 0.7s 0.25s ease forwards; }
+@keyframes pop-circle {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.pop-circle { animation: pop-circle 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+.reveal-initial { opacity: 0; }
+
+/* ============================================================
+   RESPONSIF — safe area, bottom nav, tombol melayang
+   ============================================================ */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Konten utama publik tidak tertutup bottom nav + safe-area */
+@media (max-width: 767px) {
+  .public-shell main {
+    padding-bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px) + 20px);
+  }
+}
+
+/* Tombol WhatsApp melayang: di atas bottom nav, tidak menumpuk */
+.fab-wa {
+  bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+@media (min-width: 768px) {
+  .fab-wa { bottom: 1.75rem; }
+}
+
+/* Ringkasan sticky (booking) melayang di atas bottom nav */
+.sticky-above-nav {
+  bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px) + 12px);
+}
+@media (min-width: 768px) {
+  .sticky-above-nav { bottom: 1.5rem; }
+}
+
+/* Toast: muncul di atas bottom nav, tidak menutupi kartu */
+.toast-stack {
+  bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px) + 12px);
+}
+@media (min-width: 768px) {
+  .toast-stack { bottom: 2rem; }
+}
+
+/* Tombol panah-atas: berderet di ATAS tombol WhatsApp (satu kolom) */
+.fab-top {
+  bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px) + 16px + 64px);
+}
+@media (min-width: 768px) {
+  .fab-top { bottom: calc(1.75rem + 64px); }
+}
+
+/* Overlay gelap dari bawah agar judul di atas foto selalu terbaca */
+.img-overlay {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 60%);
+}
+.img-text-shadow { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }
+
+/* Tipografi fluid */
+.text-hero { font-size: clamp(2rem, 7vw, 4.25rem); line-height: 1.08; }
+.text-h1 { font-size: clamp(1.9rem, 5.5vw, 3rem); line-height: 1.15; }
+
+/* Tabel lebar di mobile: bungkus dengan indikator geser */
+.table-scroll { position: relative; overflow-x: auto; }
+@media (max-width: 767px) {
+  .table-scroll::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; width: 30px;
+    background: linear-gradient(to left, rgba(255, 255, 255, 0.85), transparent);
+    pointer-events: none;
+    border-radius: 0 12px 12px 0;
+  }
+}
+
+/* Grid adaptif universal: 1 -> 2 -> 3-4 kolom */
+.grid-auto {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; width: 100%; }
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   DARK MODE — remap token utilitas Tailwind
+   (dipakai web publik + admin panel tanpa mengubah markup per-baris)
+   ============================================================ */
+
+/* Permukaan */
+.dark .bg-white { background-color: #2A1D25; }
+.dark .bg-admin-bg { background-color: #1E1419; }
+.dark .bg-admin-bg\/85 { background-color: rgba(30, 20, 25, 0.92); }
+.dark .bg-admin-bg\/90 { background-color: rgba(30, 20, 25, 0.94); }
+.dark .bg-admin-bg\/80 { background-color: rgba(30, 20, 25, 0.9); }
+.dark .bg-slate-50 { background-color: rgba(255, 255, 255, 0.05); }
+.dark .bg-slate-100 { background-color: rgba(255, 255, 255, 0.09); }
+.dark .bg-slate-200 { background-color: rgba(255, 255, 255, 0.14); }
+.dark .bg-plum { background-color: #5A3A4E; }
+.dark .mesh-bg {
+  background:
+    radial-gradient(at 12% 18%, rgba(122, 60, 90, 0.35) 0px, transparent 55%),
+    radial-gradient(at 85% 12%, rgba(90, 62, 40, 0.35) 0px, transparent 50%),
+    radial-gradient(at 78% 82%, rgba(50, 70, 50, 0.3) 0px, transparent 55%),
+    radial-gradient(at 18% 88%, rgba(110, 55, 80, 0.3) 0px, transparent 50%),
+    linear-gradient(160deg, #1E1419 0%, #241820 45%, #201419 100%);
+}
+.dark .glass {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.dark .glass-strong {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.dark .glass-chip {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.dark .glass-nav {
+  background: rgba(30, 20, 25, 0.78);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.dark .blob { opacity: 0.28; }
+
+/* Teks publik */
+.dark .text-plum { color: #F2E7DC; }
+.dark .text-plum-soft { color: #D3BEB6; }
+.dark .text-gold-deep { color: #D9B97F; }
+.dark .text-sage-deep { color: #A9C2A0; }
+
+/* Teks admin (slate) */
+.dark .text-slate-800 { color: #F1E7DE; }
+.dark .text-slate-700 { color: #E4D8CE; }
+.dark .text-slate-600 { color: #D3C4BC; }
+.dark .text-slate-500 { color: #A8978F; }
+.dark .text-slate-400 { color: #8D7D77; }
+.dark .text-slate-300 { color: #6E5F5B; }
+
+/* Border */
+.dark .border-slate-50 { border-color: rgba(255, 255, 255, 0.06); }
+.dark .border-slate-100 { border-color: rgba(255, 255, 255, 0.08); }
+.dark .border-slate-200 { border-color: rgba(255, 255, 255, 0.13); }
+.dark .border-slate-300 { border-color: rgba(255, 255, 255, 0.18); }
+.dark .border-white\/60 { border-color: rgba(255, 255, 255, 0.14); }
+.dark .border-white\/70 { border-color: rgba(255, 255, 255, 0.14); }
+
+/* Latar putih transparan (glass publik) */
+.dark .bg-white\/40 { background-color: rgba(255, 255, 255, 0.06); }
+.dark .bg-white\/50 { background-color: rgba(255, 255, 255, 0.08); }
+.dark .bg-white\/55 { background-color: rgba(255, 255, 255, 0.09); }
+.dark .bg-white\/60 { background-color: rgba(255, 255, 255, 0.10); }
+.dark .bg-white\/70 { background-color: rgba(255, 255, 255, 0.12); }
+.dark .bg-white\/80 { background-color: rgba(255, 255, 255, 0.15); }
+.dark .hover\:bg-white\/40:hover { background-color: rgba(255, 255, 255, 0.06); }
+.dark .hover\:bg-white\/50:hover { background-color: rgba(255, 255, 255, 0.08); }
+.dark .hover\:bg-white\/60:hover { background-color: rgba(255, 255, 255, 0.10); }
+.dark .hover\:bg-white\/80:hover { background-color: rgba(255, 255, 255, 0.15); }
+.dark .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.12); }
+.dark .hover\:bg-plum\/10:hover { background-color: rgba(242, 231, 220, 0.12); }
+
+/* Badge status (booking, pembayaran) */
+.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.16); }
+.dark .text-amber-700 { color: #FCD34D; }
+.dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.32); }
+.dark .bg-blue-100 { background-color: rgba(59, 130, 246, 0.16); }
+.dark .text-blue-700 { color: #93C5FD; }
+.dark .border-blue-200 { border-color: rgba(59, 130, 246, 0.32); }
+.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.16); }
+.dark .text-emerald-700 { color: #6EE7B7; }
+.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.32); }
+.dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.16); }
+.dark .text-rose-600 { color: #FDA4AF; }
+.dark .text-rose-700 { color: #FDA4AF; }
+.dark .border-rose-200 { border-color: rgba(244, 63, 94, 0.32); }
+.dark .bg-cyan-100 { background-color: rgba(6, 182, 212, 0.16); }
+.dark .text-cyan-700 { color: #67E8F9; }
+.dark .border-cyan-200 { border-color: rgba(6, 182, 212, 0.32); }
+.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.16); }
+.dark .text-indigo-700 { color: #A5B4FC; }
+.dark .border-indigo-200 { border-color: rgba(99, 102, 241, 0.32); }
+.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.16); }
+.dark .text-purple-700 { color: #D8B4FE; }
+.dark .border-purple-200 { border-color: rgba(168, 85, 247, 0.32); }
+.dark .bg-indigo-50\/50 { background-color: rgba(99, 102, 241, 0.10); }
+.dark .bg-indigo-50\/40 { background-color: rgba(99, 102, 241, 0.10); }
+.dark .hover\:bg-rose-50:hover { background-color: rgba(244, 63, 94, 0.12); }
+.dark .hover\:bg-indigo-50\/30:hover { background-color: rgba(99, 102, 241, 0.10); }
+
+/* Indikator geser tabel di dark */
+@media (max-width: 767px) {
+  .dark .table-scroll::after {
+    background: linear-gradient(to left, rgba(42, 29, 37, 0.92), transparent);
+  }
+}

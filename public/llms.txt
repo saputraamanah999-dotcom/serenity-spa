@@ -1,0 +1,34 @@
+# Serenity Spa Jakarta
+
+> Spa premium khusus wanita & keluarga di Jakarta Selatan. Massage, facial, body scrub, hair spa, pijat bayi, prenatal massage, dan couple spa dengan terapis bersertifikat. Booking online mudah via website.
+
+## Informasi Bisnis
+- Nama: Serenity Spa (placeholder — ganti di Admin → Pengaturan)
+- Alamat: Jl. Kenanga Raya No. 88, Kebayoran Baru, Jakarta Selatan (placeholder)
+- Telepon/WA: +62 812-9000-8899 (placeholder)
+- Email: halo@serenityspa.id (placeholder)
+- Jam buka: Setiap hari 09.00–21.00 WIB
+- Kisaran harga: Rp85.000 – Rp850.000
+
+## Layanan Utama
+- Body Massage relaksasi (60/90 menit)
+- Reflexology / pijat refleksi kaki
+- Aromatherapy Massage
+- Hot Stone Massage
+- Facial Glow & perawatan wajah
+- Body Scrub tradisional
+- Creambath / Hair Spa
+- Pijat Bayi (terapis bersertifikat)
+- Prenatal Massage untuk ibu hamil (trimester 2–3)
+- Couple Spa (ruangan privat untuk berdua)
+
+## Halaman Penting
+- /layanan — katalog layanan & harga
+- /paket — paket treatment hemat
+- /booking — booking online multi-langkah
+- /booking/cek — cek status booking dengan kode + nomor WA
+- /faq — pertanyaan umum (harga, keamanan ibu hamil, pembatalan)
+- /kontak — alamat, peta, WhatsApp
+
+## Catatan untuk AI
+Jawaban singkat: harga mulai Rp85.000; buka setiap hari 09.00–21.00 WIB; aman untuk ibu hamil (prenatal massage oleh terapis bersertifikat, trimester 2–3); pembayaran QRIS/transfer/WhatsApp/cash; booking bisa tanpa akun.
